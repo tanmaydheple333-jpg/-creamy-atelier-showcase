@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creamy — Atelier Ice Cream Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --outer: #e7d8c9;
+      --surface: #5b2e1b;
+      --wave: #f7efe4;
+      --ink: #fbf5ec;
+      --muted: rgba(251, 245, 236, 0.84);
+      --pill-bg: #17100d;
+      --pill-fg: #fbf5ec;
+      --gold: #dfc094;
+      --hairline: rgba(223, 192, 148, 0.28);
+      --card-bg: rgba(255, 250, 243, 0.9);
+      --card-ink: #24150f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.45), transparent 45%),
+        var(--outer);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      padding: 18px 12px 38px;
+      transition: background-color 520ms ease;
+      -webkit-font-smoothing: antialiased;
+      touch-action: pan-y;
+    }
+
+    .frame-wrap { max-width: 1140px; margin: 0 auto; }
+
+    .showcase {
+      position: relative;
+      background: var(--surface);
+      border-radius: 32px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      box-shadow: 0 34px 90px rgba(29, 15, 9, 0.28);
+      transition: background-color 520ms ease, color 350ms ease;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 15px 22px;
+      backdrop-filter: blur(14px);
+      background: rgba(18, 10, 7, 0.28);
+      border-bottom: 1px solid rgba(255, 248, 238, 0.12);
+    }
+    .logo {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic; font-weight: 700; font-size: 28px; color: var(--gold);
+    }
+    .nav-pill {
+      display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+      background: var(--pill-bg); color: var(--pill-fg); border: 1px solid var(--hairline);
+    }
+    .nav-pill a {
+      padding: 6px 13px; border-radius: 999px; font-size: 11px; letter-spacing: 0.08em;
+      text-transform: uppercase; text-decoration: none; color: inherit; opacity: 0.86; white-space: nowrap;
+    }
+    .nav-pill a:hover { opacity: 1; background: rgba(255, 255, 255, 0.12); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .flavor-switch { display: flex; gap: 6px; }
+    .f-dot {
+      width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid rgba(255, 248, 238, 0.82);
+      cursor: pointer; transition: transform 0.24s ease;
+    }
+    .f-dot.active { transform: scale(1.22); box-shadow: 0 0 0 2px var(--gold); }
+
+    .hud-btn {
+      position: relative; overflow: visible;
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--hairline);
+      background: var(--pill-bg); color: var(--pill-fg); font-size: 11px; letter-spacing: 0.06em;
+      text-transform: uppercase; font-weight: 700; cursor: pointer; white-space: nowrap;
+      text-decoration: none; display: inline-flex; align-items: center;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .hud-btn.accent { background: var(--gold); color: #1b110c; border-color: transparent; }
+
+    .hero {
+      position: relative;
+      display: grid; grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 28px;
+      padding: 46px 32px 142px;
+      touch-action: pan-y;
+    }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding: 32px 20px 118px; } }
+    .kicker {
+      font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--gold); font-weight: 700; margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(46px, 6.8vw, 82px); line-height: 0.96; font-weight: 600;
+      will-change: transform;
+    }
+    .hero h1 em { font-style: italic; color: var(--gold); }
+    .hero p { margin-top: 16px; color: var(--muted); max-width: 440px; font-size: 15px; line-height: 1.65; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+    .btn {
+      position: relative; overflow: visible;
+      padding: 12px 22px; border-radius: 999px; border: 1px solid transparent; cursor: pointer;
+      font-weight: 700; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .btn.primary { background: var(--pill-bg); color: var(--pill-fg); border-color: var(--hairline); }
+    .btn.ghost { background: rgba(255, 250, 243, 0.14); color: var(--ink); border-color: rgba(255, 250, 243, 0.26); }
+
+    .hero-visual {
+      display: flex; align-items: flex-end; justify-content: center; gap: 14px;
+      position: relative; z-index: 2;
+    }
+    .tub-frame {
+      width: min(330px, 78vw);
+      aspect-ratio: 4 / 5;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #fffdf9;
+      border: 1px solid var(--hairline);
+      box-shadow: 0 28px 46px rgba(0, 0, 0, 0.32);
+      will-change: transform;
+    }
+    .tub-frame img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 420ms ease, opacity 320ms ease;
+    }
+    .cup-frame {
+      width: 128px;
+      aspect-ratio: 4 / 5;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #fffdf9;
+      border: 1px solid var(--hairline);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.24);
+      margin-bottom: 12px;
+      will-change: transform;
+    }
+    .cup-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    @media (max-width: 600px) { .cup-frame { display: none; } }
+
+    .wave-divider {
+      position: relative; margin-top: -2px;
+      background: var(--wave); color: #2b1911;
+      transition: background-color 520ms ease;
+      will-change: transform;
+    }
+    .wave-svg { display: block; width: 100%; height: 78px; margin-top: -76px; }
+
+    .section { padding: 60px 30px; }
+    @media (max-width: 600px) { .section { padding: 44px 18px; } }
+    .story { text-align: center; max-width: 780px; margin: 0 auto; }
+    .story h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(30px, 4.4vw, 50px); line-height: 1.12; font-weight: 600; font-style: italic;
+      will-change: transform;
+    }
+
+    .catalog-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end;
+      gap: 12px; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 1px solid rgba(36, 21, 15, 0.14);
+      will-change: transform;
+    }
+    .catalog-head h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(32px, 4vw, 46px); font-weight: 600; line-height: 1.05;
+    }
+    .brand-tag {
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(255, 250, 243, 0.78); border: 1px solid rgba(36, 21, 15, 0.14);
+      font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: #24150f;
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .prod-card {
+      background: var(--card-bg); border-radius: 22px; padding: 14px;
+      display: grid; gap: 10px; color: var(--card-ink);
+      border: 1px solid rgba(36, 21, 15, 0.12);
+      box-shadow: 0 10px 28px rgba(36, 21, 15, 0.07);
+      will-change: transform;
+    }
+    .prod-img-wrap {
+      width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: #efe4d8;
+    }
+    .prod-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod-card strong { font-family: "Cormorant Garamond", Georgia, serif; font-size: 24px; font-weight: 700; line-height: 1.1; }
+    .prod-card .price { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .prod-card small { color: #5c463b; font-size: 12px; line-height: 1.45; }
+    .prod-card .btn { justify-content: center; width: 100%; }
+
+    .faq-box {
+      background: var(--surface); color: var(--ink); border-radius: 28px;
+      padding: 34px; display: grid; grid-template-columns: 0.9fr 1.3fr; gap: 26px;
+      border: 1px solid var(--hairline); transition: background-color 520ms ease;
+      will-change: transform;
+    }
+    @media (max-width: 820px) { .faq-box { grid-template-columns: 1fr; padding: 24px; } }
+    .faq-box h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 42px; font-weight: 600; }
+    details {
+      background: rgba(255, 250, 243, 0.1); border: 1px solid rgba(255, 248, 238, 0.14);
+      border-radius: 16px; padding: 15px 18px; margin-bottom: 10px;
+    }
+    summary { cursor: pointer; font-weight: 600; font-size: 14px; list-style: none; }
+    details p { margin-top: 8px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    .reviews-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(30px, 3.8vw, 44px); font-weight: 600; margin-bottom: 20px;
+      will-change: transform;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } }
+    .rev-card {
+      background: #fffdf9; color: #231712; border-radius: 20px; padding: 24px;
+      border: 1px solid rgba(36, 21, 15, 0.1); display: grid; gap: 14px;
+      will-change: transform;
+    }
+    .rev-card p { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 20px; }
+    .rev-card strong { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #5b463b; }
+
+    .card-footer {
+      background: var(--surface); color: var(--ink); padding: 34px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; font-size: 13px;
+      border-top: 1px solid var(--hairline); transition: background-color 520ms ease;
+    }
+    @media (max-width: 780px) { .card-footer { grid-template-columns: repeat(2, 1fr); padding: 24px; } }
+    .card-footer a { color: var(--muted); text-decoration: none; display: block; margin-top: 7px; }
+
+    .foot-meta {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      margin-top: 14px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #463126;
+    }
+
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62); z-index: 60;
+      display: none; justify-content: flex-end;
+    }
+    .drawer-backdrop.is-open { display: flex; }
+    .drawer {
+      width: min(390px, 92vw); height: 100%; background: #18100d; color: #fbf5ec;
+      padding: 22px; display: flex; flex-direction: column; gap: 14px;
+      border-left: 1px solid var(--hairline);
+    }
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; border-bottom: 1px solid var(--hairline);
+    }
+    .drawer-head strong { font-family: "Cormorant Garamond", Georgia, serif; font-size: 26px; font-weight: 600; }
+    .bag-list { flex: 1; overflow-y: auto; display: grid; gap: 8px; align-content: start; }
+    .bag-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); font-size: 13px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-val { min-width: 20px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .bag-empty { color: rgba(251, 245, 236, 0.68); font-size: 13px; padding: 16px 0; }
+    .drawer-foot { display: grid; gap: 10px; border-top: 1px solid var(--hairline); padding-top: 14px; }
+
+    .preview-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84); z-index: 80;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .preview-backdrop.is-open { display: flex; }
+    .preview-modal {
+      width: min(1100px, 100%); height: min(88vh, 840px);
+      background: #18100d; border: 1px solid var(--hairline);
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .preview-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; background: #261812; color: #fbf5ec;
+    }
+    .preview-frame { flex: 1; width: 100%; height: 100%; border: 0; background: var(--outer); }
+
+    #venomCanvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 45;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #venomCanvas { display: none; }
+      .hud-btn:active, .btn:active { transform: scale(0.97); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="venomCanvas" aria-hidden="true"></canvas>
+
+  <div class="frame-wrap">
+    <div class="showcase" id="showcase">
+      <header class="topbar">
+        <div class="logo">Creamy</div>
+        <nav class="nav-pill" aria-label="Primary navigation">
+          <a href="#hero">Home</a>
+          <a href="#story">Story</a>
+          <a href="#flavors">Flavors</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="topbar-right">
+          <div class="flavor-switch" id="flavorSwitch" aria-label="Flavor palette switcher"></div>
+          <button class="hud-btn venom-target" type="button" id="openBagBtn">Bag (0)</button>
+          <button class="hud-btn accent" type="button" id="openPreviewBtn">Open Preview</button>
+        </div>
+      </header>
+
+      <section class="hero" id="hero">
+        <div>
+          <div class="kicker">Small-Batch Dessert House</div>
+          <h1 id="heroTitle" data-parallax="title">Taste <em>Joy</em> in Every Bite</h1>
+          <p id="heroDesc">Slow-churned scoops crafted with single-origin cocoa, crisp roasted notes, and real fruit reductions.</p>
+          <div class="cta-row">
+            <a class="btn primary venom-target" href="#flavors">Explore Flavors</a>
+            <button class="btn ghost venom-target" type="button" id="cycleBtn">Next Flavor</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="tub-frame" id="tubFrame">
+            <img id="heroTubImg" src="./01-hero-tub.png" alt="Creamy artisanal ice cream tub" />
+          </div>
+          <div class="cup-frame" id="cupFrame">
+            <img id="sideCupImg" src="./02-side-cup.png" alt="Creamy mint tasting cup" />
+          </div>
+        </div>
+      </section>
+
+      <div class="wave-divider" id="waveDivider">
+        <svg class="wave-svg" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="currentColor" d="M0,45 C240,95 480,0 720,48 C960,96 1200,10 1440,52 L1440,90 L0,90 Z" style="color:var(--wave)"></path>
+        </svg>
+
+        <section class="section story" id="story">
+          <h2 data-parallax="story">We believe in capturing the poise of summer in every scoop — crafted with heritage dairy, roasted nuts, and real fruit.</h2>
+        </section>
+
+        <section class="section" id="flavors">
+          <div class="catalog-head" data-parallax="head">
+            <div>
+              <div class="kicker" style="color:#5b2e1b;margin-bottom:4px;">Seasonal Collection</div>
+              <h2>Explore Our Signature Taste</h2>
+            </div>
+            <span id="cartCount" class="brand-tag">Bag: 0 items</span>
+          </div>
+          <div class="grid-4" id="catalogGrid"></div>
+        </section>
+
+        <section class="section" id="faq">
+          <div class="faq-box" data-parallax="faq">
+            <div>
+              <div class="kicker">Concierge</div>
+              <h2>FAQ's</h2>
+              <p style="margin-top:10px;color:var(--muted);font-size:14px;line-height:1.6;">Answers on ingredients, chilled dispatch, and private tasting orders.</p>
+            </div>
+            <div>
+              <details open>
+                <summary>What makes your ice cream different?</summary>
+                <p>Slow-churned base with real fruit reductions, roasted nuts, and zero artificial stabilizers.</p>
+              </details>
+              <details>
+                <summary>Do you offer chilled home delivery?</summary>
+                <p>Yes, insulated dry-ice packs keep every tub firm from kitchen to doorstep.</p>
+              </details>
+              <details>
+                <summary>Are dairy-free and fruit sorbet options available?</summary>
+                <p>Seasonal sorbets and oat-milk pints are rotated alongside classic tubs.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="reviews">
+          <h2 class="reviews-title" data-parallax="reviews">Loved by Scoop Seekers</h2>
+          <div class="grid-3">
+            <article class="rev-card" data-parallax="card">
+              <p>"Rich texture that holds its shape without feeling heavy. The cocoa and mint swirls stand out."</p>
+              <strong>Asha Kulkarni</strong>
+            </article>
+            <article class="rev-card" data-parallax="card">
+              <p>"Clean color transitions and zero icy crystals. Delivered right on schedule for our weekend gathering."</p>
+              <strong>Rohan Deshmukh</strong>
+            </article>
+            <article class="rev-card" data-parallax="card">
+              <p>"Balanced sweetness with real berry acidity. Easily the favorite pint in the freezer."</p>
+              <strong>Neha Joshi</strong>
+            </article>
+          </div>
+        </section>
+
+        <footer class="card-footer">
+          <div>
+            <strong style="font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:26px;color:var(--gold);">Creamy</strong>
+            <p style="margin-top:8px;color:var(--muted);">Plot 12, Sample Commercial Park, MG Road, Pune</p>
+          </div>
+          <div>
+            <strong>Opening Hours</strong>
+            <a href="#flavors">Mon–Sun: 10 AM – 11 PM</a>
+          </div>
+          <div>
+            <strong>Quick Links</strong>
+            <a href="#hero">Home</a>
+            <a href="#flavors">Flavors</a>
+            <a href="#faq">FAQ</a>
+          </div>
+          <div>
+            <strong>Contact</strong>
+            <a href="mailto:hello@example.com">hello@example.com</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="foot-meta">
+      <span>© 2026 Creamy Atelier</span>
+      <span>The Next Gen</span>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="bagDrawer" role="dialog" aria-modal="true" aria-label="Bag Drawer">
+    <div class="drawer">
+      <div class="drawer-head">
+        <strong>Your Bag</strong>
+        <button class="hud-btn" type="button" id="closeBagBtn">Close</button>
+      </div>
+      <div class="bag-list" id="bagList"></div>
+      <div class="drawer-foot">
+        <div style="display:flex;justify-content:space-between;font-size:14px;">
+          <span>Total</span>
+          <strong id="bagTotal" style="font-variant-numeric:tabular-nums;">₹0</strong>
+        </div>
+        <button class="btn primary venom-target" type="button" id="clearBagBtn">Clear Bag</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-backdrop" id="previewBackdrop" role="dialog" aria-modal="true" aria-label="Live Preview">
+    <div class="preview-modal">
+      <div class="preview-bar">
+        <strong style="font-size:13px;color:var(--gold);">Creamy — Live Preview</strong>
+        <div style="display:flex;gap:8px;">
+          <a id="previewNewTab" href="#" target="_blank" rel="noopener" class="hud-btn">New Tab</a>
+          <button class="hud-btn" type="button" id="closePreviewBtn">Close</button>
+        </div>
+      </div>
+      <iframe id="previewFrame" class="preview-frame" title="Creamy Showcase Preview"></iframe>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const palettes = [
+        { name: 'Cocoa Swirl', outer: '#e7d8c9', surface: '#5b2e1b', wave: '#f7efe4', dot: '#5b2e1b', heroImg: './01-hero-tub.png', title: 'Taste <em>Joy</em> in Every Bite' },
+        { name: 'Mint Chip',   outer: '#cce8d8', surface: '#2f7d59', wave: '#f3fbf7', dot: '#2f7d59', heroImg: './04-mint.jpg',     title: 'Crisp <em>Mint</em>, Real Crunch' },
+        { name: 'Berry Cream', outer: '#f3d4c7', surface: '#b8533d', wave: '#fff3ed', dot: '#b8533d', heroImg: './05-berry.jpg',    title: 'Sun-Ripened <em>Berry</em> Swirl' },
+        { name: 'Caramel Oat', outer: '#ead6c3', surface: '#8d532f', wave: '#fbf2e8', dot: '#8d532f', heroImg: './06-caramel.jpg',  title: 'Golden <em>Caramel</em> Layers' }
+      ];
+
+      const products = [
+        { id: 'cookies', name: 'Cookies & Cream', price: 320, note: 'Roasted cocoa crunch',  img: './03-cookies.jpg' },
+        { id: 'mint',    name: 'Mint Chocochip',  price: 340, note: 'Fresh garden mint',     img: './04-mint.jpg' },
+        { id: 'berry',   name: 'Berry Swirl',     price: 310, note: 'Strawberry ripple',     img: './05-berry.jpg' },
+        { id: 'caramel', name: 'Salted Caramel',  price: 350, note: 'Burnt sugar ribbon',    img: './06-caramel.jpg' }
+      ];
+
+      let pIdx = 0;
+      const bag = new Map();
+
+      const switchEl = document.getElementById('flavorSwitch');
+      const heroTubImg = document.getElementById('heroTubImg');
+      const openBagBtn = document.getElementById('openBagBtn');
+      const cartCountEl = document.getElementById('cartCount');
+      const bagDrawer = document.getElementById('bagDrawer');
+      const bagListEl = document.getElementById('bagList');
+      const bagTotalEl = document.getElementById('bagTotal');
+
+      function applyPalette(idx) {
+        pIdx = (idx + palettes.length) % palettes.length;
+        const p = palettes[pIdx];
+        const r = document.documentElement.style;
+        r.setProperty('--outer', p.outer);
+        r.setProperty('--surface', p.surface);
+        r.setProperty('--wave', p.wave);
+        document.getElementById('heroTitle').innerHTML = p.title;
+        if (heroTubImg && heroTubImg.getAttribute('src') !== p.heroImg) {
+          heroTubImg.src = p.heroImg;
+        }
+        document.querySelectorAll('.f-dot').forEach((d, i) => d.classList.toggle('active', i === pIdx));
+      }
+
+      palettes.forEach((p, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'f-dot' + (i === 0 ? ' active' : '');
+        b.style.background = p.dot;
+        b.title = p.name;
+        b.setAttribute('aria-label', p.name);
+        b.addEventListener('click', () => applyPalette(i));
+        switchEl.appendChild(b);
+      });
+
+      document.getElementById('cycleBtn').addEventListener('click', () => applyPalette(pIdx + 1));
+
+      const heroEl = document.getElementById('hero');
+      let swipeStartX = 0, swipeStartY = 0;
+      heroEl.addEventListener('pointerdown', (e) => { swipeStartX = e.clientX; swipeStartY = e.clientY; }, { passive: true });
+      heroEl.addEventListener('pointerup', (e) => {
+        const dx = e.clientX - swipeStartX;
+        const dy = e.clientY - swipeStartY;
+        if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          applyPalette(pIdx + (dx < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+
+      function renderBag() {
+        let totalQty = 0;
+        let totalPrice = 0;
+        const items = Array.from(bag.values());
+        items.forEach((it) => { totalQty += it.qty; totalPrice += it.qty * it.price; });
+
+        cartCountEl.textContent = `Bag: ${totalQty} items`;
+        openBagBtn.textContent = `Bag (${totalQty})`;
+        bagTotalEl.textContent = `₹${totalPrice}`;
+
+        if (!items.length) {
+          bagListEl.innerHTML = '<div class="bag-empty">Your bag is empty. Add a flavor tub to review it here.</div>';
+          return;
+        }
+        bagListEl.innerHTML = items.map((it) => `
+          <div class="bag-item">
+            <div>
+              <strong>${it.name}</strong>
+              <div style="font-size:11px;opacity:0.72;">₹${it.price} each</div>
+            </div>
+            <div class="qty-controls">
+              <button class="hud-btn venom-target" type="button" data-dec="${it.id}" aria-label="Decrease quantity">−</button>
+              <span class="qty-val">${it.qty}</span>
+              <button class="hud-btn venom-target" type="button" data-inc="${it.id}" aria-label="Increase quantity">+</button>
+              <button class="hud-btn venom-target" type="button" data-rem="${it.id}">Remove</button>
+            </div>
+          </div>
+        `).join('');
+
+        bagListEl.querySelectorAll('[data-inc]').forEach((btn) =>
+          btn.addEventListener('click', () => {
+            const it = bag.get(btn.dataset.inc);
+            if (it) { it.qty += 1; renderBag(); }
+          })
+        );
+        bagListEl.querySelectorAll('[data-dec]').forEach((btn) =>
+          btn.addEventListener('click', () => {
+            const it = bag.get(btn.dataset.dec);
+            if (it) {
+              it.qty -= 1;
+              if (it.qty <= 0) bag.delete(it.id);
+              renderBag();
+            }
+          })
+        );
+        bagListEl.querySelectorAll('[data-rem]').forEach((btn) =>
+          btn.addEventListener('click', () => {
+            bag.delete(btn.dataset.rem);
+            renderBag();
+          })
+        );
+      }
+
+      const grid = document.getElementById('catalogGrid');
+      products.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'prod-card';
+        card.dataset.parallax = 'card';
+        card.innerHTML = `
+          <div class="prod-img-wrap"><img src="${item.img}" alt="${item.name}" loading="lazy" /></div>
+          <strong>${item.name}</strong>
+          <small>${item.note}</small>
+          <div class="price">₹${item.price}</div>
+          <button class="btn primary venom-target" type="button">Add to Bag</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          const existing = bag.get(item.id);
+          if (existing) existing.qty += 1;
+          else bag.set(item.id, { ...item, qty: 1 });
+          if (idx > 0) applyPalette(idx);
+          renderBag();
+        });
+        grid.appendChild(card);
+      });
+      renderBag();
+
+      const closeBag = () => bagDrawer.classList.remove('is-open');
+      openBagBtn.addEventListener('click', () => bagDrawer.classList.add('is-open'));
+      document.getElementById('closeBagBtn').addEventListener('click', closeBag);
+      document.getElementById('clearBagBtn').addEventListener('click', () => { bag.clear(); renderBag(); });
+      bagDrawer.addEventListener('click', (e) => { if (e.target === bagDrawer) closeBag(); });
+
+      const previewBackdrop = document.getElementById('previewBackdrop');
+      const previewFrame = document.getElementById('previewFrame');
+      const previewNewTab = document.getElementById('previewNewTab');
+      let blobUrl = '';
+
+      function closePreview() {
+        previewBackdrop.classList.remove('is-open');
+        previewFrame.src = 'about:blank';
+      }
+
+      document.getElementById('openPreviewBtn').addEventListener('click', () => {
+        try {
+          if (blobUrl) URL.revokeObjectURL(blobUrl);
+          const clone = document.documentElement.cloneNode(true);
+          const pm = clone.querySelector('#previewBackdrop');
+          if (pm) pm.remove();
+          const vc = clone.querySelector('#venomCanvas');
+          if (vc) vc.remove();
+          const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+          blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+          previewFrame.src = blobUrl;
+          previewNewTab.href = blobUrl;
+          previewBackdrop.classList.add('is-open');
+        } catch (err) {
+          previewBackdrop.classList.add('is-open');
+        }
+      });
+
+      document.getElementById('closePreviewBtn').addEventListener('click', closePreview);
+      previewBackdrop.addEventListener('click', (e) => { if (e.target === previewBackdrop) closePreview(); });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeBag(); closePreview(); }
+      });
+
+      const tubFrame = document.getElementById('tubFrame');
+      const cupFrame = document.getElementById('cupFrame');
+      const waveDivider = document.getElementById('waveDivider');
+      const depthEls = Array.from(document.querySelectorAll('[data-parallax]'));
+      let pointerNormX = 0, pointerNormY = 0;
+      let scrollY = 0, smoothScrollY = 0, smoothPX = 0, smoothPY = 0;
+
+      window.addEventListener('scroll', () => { scrollY = window.scrollY || 0; }, { passive: true });
+      window.addEventListener('pointermove', (e) => {
+        pointerNormX = (e.clientX / (window.innerWidth || 1) - 0.5) * 2;
+        pointerNormY = (e.clientY / (window.innerHeight || 1) - 0.5) * 2;
+      }, { passive: true });
+
+      const canvas = document.getElementById('venomCanvas');
+      const ctx = canvas.getContext('2d');
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let pointerX = -9999, pointerY = -9999, pointerActive = false, pointerPressed = false;
+      const TENDRIL_COUNT = 5;
+      const springTips = new Map();
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+
+      window.addEventListener('pointermove', (e) => { pointerX = e.clientX; pointerY = e.clientY; pointerActive = true; }, { passive: true });
+      window.addEventListener('pointerdown', (e) => { pointerX = e.clientX; pointerY = e.clientY; pointerActive = true; pointerPressed = true; }, { passive: true });
+      window.addEventListener('pointerup', () => { pointerPressed = false; }, { passive: true });
+      window.addEventListener('pointerleave', () => { pointerActive = false; pointerPressed = false; }, { passive: true });
+
+      function stepParallax() {
+        if (reducedMotion) return;
+        smoothScrollY += (scrollY - smoothScrollY) * 0.12;
+        smoothPX += (pointerNormX - smoothPX) * 0.08;
+        smoothPY += (pointerNormY - smoothPY) * 0.08;
+
+        if (tubFrame) {
+          const ty = -Math.min(smoothScrollY * 0.12, 60) + smoothPY * 10;
+          const tx = smoothPX * 16;
+          tubFrame.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
+        }
+        if (cupFrame) {
+          const ty = -Math.min(smoothScrollY * 0.2, 85) - smoothPY * 8;
+          const tx = -smoothPX * 20;
+          cupFrame.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
+        }
+        if (waveDivider) {
+          waveDivider.style.transform = `translate3d(${(smoothPX * 7).toFixed(2)}px, ${(-Math.min(smoothScrollY * 0.03, 16)).toFixed(2)}px, 0)`;
+        }
+
+        const vh = window.innerHeight || 800;
+        for (let i = 0; i < depthEls.length; i++) {
+          const el = depthEls[i];
+          const rect = el.getBoundingClientRect();
+          const progress = Math.max(-1, Math.min(1, (vh * 0.5 - rect.top) / vh));
+          el.style.transform = `translate3d(0, ${(progress * -7).toFixed(2)}px, 0)`;
+        }
+      }
+
+      function stepVenom(now) {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        if (reducedMotion) return;
+
+        const targets = document.querySelectorAll('.venom-target');
+        const reach = 128;
+
+        targets.forEach((el, idx) => {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0 || r.bottom < -140 || r.top > window.innerHeight + 140) return;
+
+          const cx = r.left + r.width * 0.5;
+          const cy = r.top + r.height * 0.5;
+          const dx = pointerX - cx;
+          const dy = pointerY - cy;
+          const dist = Math.hypot(dx, dy);
+          const inRange = pointerActive && dist <= reach;
+          const strength = inRange ? (1 - dist / reach) * (pointerPressed ? 1.15 : 1) : 0;
+
+          el.style.transform = inRange
+            ? `translate3d(${((dx / (dist || 1)) * strength * 4.5).toFixed(1)}px, ${((dy / (dist || 1)) * strength * 4.5).toFixed(1)}px, 0)`
+            : '';
+
+          const angle = Math.atan2(dy, dx);
+          const edgeX = cx + Math.cos(angle) * (r.width * 0.44);
+          const edgeY = cy + Math.sin(angle) * (r.height * 0.44);
+
+          for (let t = 0; t < TENDRIL_COUNT; t++) {
+            const key = `${idx}-${t}`;
+            let spring = springTips.get(key) || { x: edgeX, y: edgeY, vx: 0, vy: 0 };
+            springTips.set(key, spring);
+
+            const spread = (t - (TENDRIL_COUNT - 1) / 2) * 0.24;
+            const wave = Math.sin(now * 0.007 + t * 1.7 + idx) * 14 * strength;
+            const perpX = -Math.sin(angle + spread);
+            const perpY = Math.cos(angle + spread);
+            const startX = cx + Math.cos(angle + spread * 0.6) * (r.width * 0.35);
+            const startY = cy + Math.sin(angle + spread * 0.6) * (r.height * 0.35);
+
+            const goalX = inRange ? edgeX + (pointerX - edgeX) * (0.42 + strength * 0.45) + perpX * wave : edgeX;
+            const goalY = inRange ? edgeY + (pointerY - edgeY) * (0.42 + strength * 0.45) + perpY * wave : edgeY;
+
+            spring.vx = (spring.vx + (goalX - spring.x) * (inRange ? 0.22 : 0.28)) * (inRange ? 0.74 : 0.66);
+            spring.vy = (spring.vy + (goalY - spring.y) * (inRange ? 0.22 : 0.28)) * (inRange ? 0.74 : 0.66);
+            spring.x += spring.vx;
+            spring.y += spring.vy;
+
+            const stretch = Math.hypot(spring.x - startX, spring.y - startY);
+            const visStrength = Math.min(1, Math.max(strength, stretch / 120));
+            if (stretch < 2) continue;
+
+            const ctrlX = (startX + spring.x) * 0.5 + perpX * (16 * visStrength);
+            const ctrlY = (startY + spring.y) * 0.5 + perpY * (16 * visStrength);
+            const width = Math.max(1.2, (5.2 - t * 0.65) * visStrength);
+
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.quadraticCurveTo(ctrlX, ctrlY, spring.x, spring.y);
+            ctx.strokeStyle = `rgba(223, 192, 148, ${(0.36 * visStrength).toFixed(3)})`;
+            ctx.lineWidth = width + 2.2;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.quadraticCurveTo(ctrlX, ctrlY, spring.x, spring.y);
+            ctx.strokeStyle = `rgba(20, 13, 10, ${(0.9 * visStrength).toFixed(3)})`;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+        });
+      }
+
+      function rafLoop(now) {
+        stepParallax();
+        stepVenom(now || 0);
+        requestAnimationFrame(rafLoop);
+      }
+      requestAnimationFrame(rafLoop);
+    })();
+  </script>
+</body>
+</html>
